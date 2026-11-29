@@ -11,6 +11,7 @@ import {
   Calendar,
   Building2,
   User,
+  FileSpreadsheet,
 } from 'lucide-react';
 import {
   listarVentas,
@@ -84,6 +85,18 @@ export default function Ventas() {
     } finally {
       setCargando(false);
     }
+  };
+
+  // Exportar reporte de ventas de los últimos 30 días en CSV
+  const handleExportarCsv = () => {
+    const url = 'http://127.0.0.1:8000/reportes/ventas.csv';
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'reporte_ventas.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setMensajeExito('Descarga iniciada: reporte_ventas.csv de los últimos 30 días.');
   };
 
   const cargarCatalogos = async () => {
@@ -242,6 +255,15 @@ export default function Ventas() {
           >
             <RefreshCw className={`w-3.5 h-3.5 ${cargando ? 'animate-spin' : ''}`} />
             <span>Actualizar</span>
+          </button>
+
+          <button
+            onClick={handleExportarCsv}
+            className="flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-200 text-slate-700 hover:text-emerald-700 hover:bg-slate-50 rounded-lg text-xs font-semibold shadow-sm transition-all"
+            title="Descargar reporte de ventas en CSV"
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5 text-slate-600" />
+            <span>Exportar CSV</span>
           </button>
 
           <button

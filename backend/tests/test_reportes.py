@@ -57,5 +57,14 @@ def test_reporte_ventas_csv_encabezado_y_filas(
     assert len(contenido) == 2
     assert (
         contenido[0]
-        == "venta_id,fecha,sucursal,cliente,producto,cantidad,precio_unitario,subtotal,estado"
+        == "venta_id;fecha;sucursal;cliente;producto;cantidad;precio_unitario;subtotal;estado"
     )
+    fila = contenido[1].split(";")
+    assert fila[0] == str(venta.id)
+    assert fila[2] == "Nova CSV"
+    assert fila[3] == "Consumidor final"
+    assert fila[4] == "Pan Integral"
+    assert fila[5] == "2"
+    assert fila[6] == "3000,00"
+    assert fila[7] == "6000,00"
+    assert fila[8] == "completada"

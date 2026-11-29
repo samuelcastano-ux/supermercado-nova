@@ -2,16 +2,19 @@ import csv
 import io
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.config import TIMEZONE
 from app.database import get_db
 from app.models import Cliente, DetalleVenta, Producto, Sucursal, Venta
 
 router = APIRouter(prefix="/reportes", tags=["Reportes"])
+tz_bogota = ZoneInfo(TIMEZONE)
 
 
 @router.get("/ventas.csv")
@@ -52,7 +55,7 @@ def exportar_ventas_csv(
     rows = db.execute(stmt).all()
 
     buffer = io.StringIO()
-    writer = csv.writer(buffer)
+    writer = csv.writer(buffer, delimiter=";")
     writer.writerow(
         [
             "venta_id",
@@ -67,17 +70,25 @@ def exportar_ventas_csv(
         ]
     )
     for r in rows:
-        subtotal = (Decimal(str(r.precio_unitario)) * r.cantidad).quantize(Decimal("0.01"))
+        fecha_utc = r.fecha.replace(tzinfo=timezone.utc) if r.fecha.tzinfo is None else r.fecha.astimezone(timezone.utc)
+        fecha_local = fecha_utc.astimezone(tz_bogota)
+        fecha_formateada = fecha_local.strftime("%Y-%m-%d %H:%M:%S")
+
+        precio = Decimal(str(r.precio_unitario)).quantize(Decimal("0.01"))
+        subtotal = (precio * r.cantidad).quantize(Decimal("0.01"))
+        precio_str = f"{precio:.2f}".replace(".", ",")
+        subtotal_str = f"{subtotal:.2f}".replace(".", ",")
+
         writer.writerow(
             [
                 r.venta_id,
-                r.fecha.isoformat(),
+                fecha_formateada,
                 r.sucursal,
                 r.cliente or "Consumidor final",
                 r.producto,
                 r.cantidad,
-                f"{Decimal(str(r.precio_unitario)):.2f}",
-                f"{subtotal:.2f}",
+                precio_str,
+                subtotal_str,
                 r.estado,
             ]
         )
@@ -86,5 +97,5 @@ def exportar_ventas_csv(
     return StreamingResponse(
         iter([csv_bytes]),
         media_type="text/csv; charset=utf-8",
-        headers={"Content-Disposition": 'attachment; filename="ventas.csv"'},
+        headers={"Content-Disposition": 'attachment; filename="reporte_ventas.csv"'},
     )

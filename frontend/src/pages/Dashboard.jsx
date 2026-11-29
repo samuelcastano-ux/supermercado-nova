@@ -9,6 +9,8 @@ import {
   ShieldAlert,
   FileSpreadsheet,
   Layers,
+  CheckCircle2,
+  X,
 } from 'lucide-react';
 import { getSucursales, getKpiResumen } from '../api/cliente';
 import TarjetaCifra from '../components/TarjetaCifra';
@@ -34,6 +36,7 @@ export default function Dashboard() {
   const [resumen, setResumen] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
+  const [mensajeReporte, setMensajeReporte] = useState(null);
 
   // Cargar sucursales al inicio
   useEffect(() => {
@@ -69,6 +72,26 @@ export default function Dashboard() {
   useEffect(() => {
     cargarDatos();
   }, []);
+
+  // Descarga de reporte CSV con filtros activos
+  const handleDescargarReporte = () => {
+    const params = new URLSearchParams();
+    if (desde) params.append('desde', desde);
+    if (hasta) params.append('hasta', hasta);
+    if (sucursalId) params.append('sucursal_id', sucursalId);
+
+    const query = params.toString();
+    const url = `http://127.0.0.1:8000/reportes/ventas.csv${query ? `?${query}` : ''}`;
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'reporte_ventas.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    setMensajeReporte('Descarga iniciada: reporte_ventas.csv generado con los filtros actuales.');
+  };
 
   // Preparar datos de ventas por día rellenando días sin ventas entre "desde" y "hasta" con 0
   const prepararVentasPorDia = () => {
@@ -213,7 +236,7 @@ export default function Dashboard() {
             </button>
             <span className="h-4 w-px bg-slate-200" />
             <button
-              onClick={() => (window.location.href = '/ventas')}
+              onClick={handleDescargarReporte}
               className="px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-slate-50 rounded-xl transition-colors flex items-center gap-1.5"
             >
               <FileSpreadsheet className="w-4 h-4 text-slate-600" />
@@ -222,6 +245,19 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
+
+      {/* Alerta de confirmación de reporte */}
+      {mensajeReporte && (
+        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center justify-between gap-3 text-emerald-800">
+          <div className="flex items-center gap-2 text-xs font-medium">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>{mensajeReporte}</span>
+          </div>
+          <button onClick={() => setMensajeReporte(null)} className="text-emerald-600 hover:text-emerald-800">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* Barra de Filtros */}
       <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5">
