@@ -1367,7 +1367,7 @@ lista final de recomendaciones contiene solo una recomendación para ese product
 Responde solo con la lista de archivos modificados y una descripción de cada cambio.
 No pegues resultados de pruebas.
 
-# 25.P Prompt
+# 25. Prompt
 # CONTEXTO
 Continúas el proyecto "SuperMercado Nova". El backend (FastAPI + MySQL) y el frontend
 (React + Vite) están completos. Falta preparar la documentación del repositorio.
