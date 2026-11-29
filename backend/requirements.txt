@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+sqlalchemy>=2.0
+pymysql
+pydantic-settings
+python-dotenv
+google-genai
+pytest
+httpx
+
+tzdata
