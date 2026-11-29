@@ -1,5 +1,5 @@
 // Cliente HTTP para consultar la API del ERP SuperMercado Nova
-const API_BASE_URL = 'http://127.0.0.1:8000';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
 
 /**
  * Función base para realizar peticiones e interpretar respuestas y errores del backend.

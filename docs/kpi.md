@@ -30,12 +30,12 @@ Este documento detalla la definición, fórmula matemática/lógica, periodo de 
 ## 3. Nivel de Agotamiento
 
 - **Definición:** Fotografía en tiempo real (instantánea actual, independiente del rango de fechas) que mide el porcentaje de desabastecimiento. Evalúa la cantidad de elementos con stock agotado (`inventario.cantidad = 0`).
-  - **A nivel global (toda la cadena):** Porcentaje de pares *(producto activo, sucursal activa)* que se encuentran en cantidad 0 sobre el total de pares producto-sucursal activos existentes.
-  - **A nivel de sucursal específica:** Porcentaje de productos activos con cantidad 0 en dicha sucursal sobre el total de productos activos en el catálogo.
+  - **Vista global (sin filtro de sucursal):** pares producto-sucursal activos con cantidad 0, entre el total de pares activos (productos activos × sucursales activas), por 100.
+  - **Vista por sucursal (con sucursal_id):** productos activos con cantidad 0 en esa sucursal, entre total de productos activos, por 100.
 - **Fórmula:**
-  - *Consolidado cadena:*
+  - **Vista global (sin filtro de sucursal):**
     $$\text{Nivel de Agotamiento (\%)} = \frac{\text{Pares (producto activo, sucursal activa) con cantidad } = 0}{\text{Total de productos activos} \times \text{Total de sucursales activas}} \times 100$$
-  - *Por sucursal:*
+  - **Vista por sucursal (con sucursal_id):**
     $$\text{Nivel de Agotamiento (\%)} = \frac{\text{Productos activos con stock } = 0 \text{ en la sucursal}}{\text{Total de productos activos}} \times 100$$
 - **Periodo de análisis:** Foto actual (tiempo real al momento de la consulta).
 - **Fuente de datos:** Tablas `inventario`, `producto` y `sucursal`.

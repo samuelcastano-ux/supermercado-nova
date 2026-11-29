@@ -38,7 +38,7 @@ Sistema de planificación de recursos empresariales (**ERP**) integral diseñado
 - **Chatbot Asistente de Datos:** Interfaz conversacional con Inteligencia Artificial que utiliza *Tool Calling* de solo lectura sobre MySQL para responder preguntas complejas del negocio sin inventar cifras.
 - **Agentes Autónomos:**
   - *Agente de Inventario:* Identifica quiebres de stock, calcula brechas y prioriza pedidos de reposición por criticidad.
-  - *Agente Comercial:* Analiza tendencias de ventas en periodos definidos y genera recomendaciones accionables por código (umbral $\ge 10\%$).
+  - *Agente Comercial:* Analiza tendencias de ventas en periodos definidos y genera recomendaciones accionables por código (umbral >= 10%).
 
 ---
 
@@ -90,6 +90,21 @@ Sistema de planificación de recursos empresariales (**ERP**) integral diseñado
 
 ## 5. Instalación y Ejecución Paso a Paso
 
+### 5.0 Preparar la base de datos MySQL
+
+Antes de instalar las dependencias o ejecutar el backend, se debe inicializar la base de datos y su usuario en **MySQL Workbench** conectado con un usuario administrador (`root`):
+
+```sql
+CREATE DATABASE IF NOT EXISTS supermercado_nova CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS supermercado_nova_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS 'nova_app'@'localhost' IDENTIFIED BY 'CAMBIA_ESTA_CLAVE';
+GRANT ALL PRIVILEGES ON supermercado_nova.* TO 'nova_app'@'localhost';
+GRANT ALL PRIVILEGES ON supermercado_nova_test.* TO 'nova_app'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+> La contraseña elegida (`CAMBIA_ESTA_CLAVE`) debe escribirse en el archivo `.env`, nunca en el repositorio.
+
 ### 5.1 Configuración del Backend
 
 1. **Abrir una terminal y navegar al directorio del backend:**
@@ -133,6 +148,7 @@ Sistema de planificación de recursos empresariales (**ERP**) integral diseñado
    ```bash
    python seed.py --reset
    ```
+   *Advertencia: --reset borra todos los datos de la base indicada en DATABASE_URL. Para pruebas usa la base supermercado_nova_test.*
 
 6. **Iniciar el servidor backend:**
    ```bash
@@ -185,7 +201,7 @@ python -m pytest -v
 ## 7. Recorrido por la Aplicación
 
 - **Dashboard General (`/`):** Vista ejecutiva con filtros por fecha y sucursal. Expone los 7 KPIs del negocio, gráficas de tendencia diaria de ingresos, barras comparativas por sucursal con participación porcentual, indicador de salud del inventario y resumen interpretativo.
-- **Módulo de Ventas (`/ventas`):** Historial paginado de comprobantes emitidos, estado de la transacción y modal de registro de ventas con validación en caliente de stock disponible. Permite la anulación controlada de ventas.
+- **Módulo de Ventas (`/ventas`):** Historial de las 100 ventas más recientes, con su estado, estado de la transacción y modal de registro de ventas con validación en caliente de stock disponible. Permite la anulación controlada de ventas.
 - **Control de Inventario (`/inventario`):** Visualización de existencias por sucursal, alertas visuales según nivel de criticidad (Agotado, Bajo Mínimo, OK) y modal para registrar ajustes de auditoría con motivo.
 - **Catálogo de Productos (`/productos`):** Administración de referencias de productos, vinculación a categorías y proveedores, precios de venta, costos y umbrales de stock mínimo.
 - **Directorio de Clientes (`/clientes`):** Consulta, alta y edición de clientes frecuentes con validación de correos y ciudad.
@@ -202,6 +218,10 @@ python -m pytest -v
 | :--- | :--- | :--- |
 | `GET` | `/health` | Chequeo de operatividad del servicio. |
 | `GET` | `/kpi/resumen` | Consulta consolidada de los 7 KPIs del negocio, ventas por día y por sucursal. |
+| `GET` | `/reportes/ventas.csv` | Descarga el reporte de ventas en CSV. Parámetros: desde, hasta y sucursal_id (opcional). |
+| `GET` | `/sucursales` | Lista las sucursales. |
+| `GET` | `/categorias` | Lista las categorías de productos. |
+| `GET` | `/proveedores` | Lista los proveedores. |
 | `GET` | `/ventas` | Listado paginado de ventas completadas y anuladas. |
 | `POST` | `/ventas` | Registra una nueva venta validando disponibilidad física de existencias. |
 | `POST` | `/ventas/{id}/anular` | Anula una venta completada y reintegra las unidades al inventario. |
@@ -220,6 +240,8 @@ python -m pytest -v
 | `POST` | `/agentes/comercial` | Ejecuta el análisis comercial de tendencias de venta en un periodo. |
 | `GET` | `/agentes/logs` | Consulta el historial de ejecuciones y diagnósticos de los agentes. |
 
+Esta es una lista de los endpoints principales. La documentación completa está disponible en /docs.
+
 ---
 
 ## 9. Uso de Herramientas de Inteligencia Artificial
@@ -237,6 +259,7 @@ Durante el ciclo de desarrollo de este proyecto se empleó la herramienta **Goog
 2. **Naturaleza de los Datos:** Todos los registros, ventas, pedidos y clientes son ficticios y fueron generados sintéticamente para pruebas de software.
 3. **Validación Humana Obligatoria:** Los diagnósticos de los agentes inteligentes y las sugerencias de compra son orientativas y deben ser siempre supervisadas y autorizadas por el personal de la empresa.
 4. **Autenticación y Autorización:** La versión académica actual no implementa control de sesiones por usuario ni roles (RBAC) en el frontend/backend.
+5. **URL del backend fija:** el frontend apunta a http://127.0.0.1:8000. Para otro entorno se configura la variable VITE_API_URL en frontend/.env.
 
 ---
 
